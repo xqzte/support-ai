@@ -1,0 +1,83 @@
+import './config/env';
+import express from 'express';
+import { createServer } from 'http';
+import { Server as SocketServer } from 'socket.io';
+import helmet from 'helmet';
+import cors from 'cors';
+import rateLimit from 'express-rate-limit';
+import { connectDB } from './config/db';
+import { env } from './config/env';
+import { errorHandler } from './middleware/errorHandler.middleware';
+import { setupSocket } from './socket/socket.handler';
+
+import authRoutes from './routes/auth.routes';
+import businessRoutes from './routes/business.routes';
+import botRoutes from './routes/bot.routes';
+import kbRoutes from './routes/kb.routes';
+import chatRoutes from './routes/chat.routes';
+import conversationRoutes from './routes/conversation.routes';
+import leadRoutes from './routes/lead.routes';
+import analyticsRoutes from './routes/analytics.routes';
+import widgetRoutes from './routes/widget.routes';
+
+const app = express();
+const httpServer = createServer(app);
+
+const io = new SocketServer(httpServer, {
+  cors: {
+    origin: [env.CLIENT_URL, /localhost/],
+    methods: ['GET', 'POST'],
+    credentials: true,
+  },
+});
+
+app.use(helmet({ crossOriginEmbedderPolicy: false }));
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (!origin || origin === env.CLIENT_URL || /localhost/.test(origin)) {
+        callback(null, true);
+      } else {
+        callback(null, true);
+      }
+    },
+    credentials: true,
+  })
+);
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: true }));
+
+app.use(
+  rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 300,
+    skip: (req) => req.path === '/health',
+  })
+);
+
+app.get('/health', (_req, res) => res.json({ status: 'ok', timestamp: new Date().toISOString() }));
+
+app.use('/api/auth', authRoutes);
+app.use('/api/business', businessRoutes);
+app.use('/api/bot', botRoutes);
+app.use('/api/kb', kbRoutes);
+app.use('/api/chat', chatRoutes);
+app.use('/api/conversations', conversationRoutes);
+app.use('/api/leads', leadRoutes);
+app.use('/api/analytics', analyticsRoutes);
+app.use('/', widgetRoutes);
+
+setupSocket(io);
+
+app.use(errorHandler);
+
+async function start(): Promise<void> {
+  await connectDB();
+  httpServer.listen(env.PORT, () => {
+    console.log(`Server running on port ${env.PORT} [${env.NODE_ENV}]`);
+  });
+}
+
+start();
+
+export { app, io };

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Widget Test — Lagoon Kitchen</title>
+  <style>
+    body { font-family: sans-serif; max-width: 800px; margin: 60px auto; padding: 0 20px; }
+    h1 { color: #059669; }
+  </style>
+</head>
+<body>
+  <h1>Lagoon Kitchen</h1>
+  <p>Test page for the SupportAI widget. The chat bubble should appear in the bottom-right corner.</p>
+  <p>Replace <code>YOUR_BOT_ID</code> with the actual bot ID from your dashboard.</p>
+
+  <script>
+    // Replace with actual bot ID after running the seed
+    var BOT_ID = '6a0cb0530f424ed0d0d13c7d'; // Lagoon AI (demo bot)
+    var s = document.createElement('script');
+    s.src = 'http://localhost:5000/widget/' + BOT_ID + '.js';
+    document.body.appendChild(s);
+  </script>
+</body>
+</html>
