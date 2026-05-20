@@ -22,38 +22,40 @@ import widgetRoutes from './routes/widget.routes';
 
 const app = express();
 const httpServer = createServer(app);
-
 const io = new SocketServer(httpServer, {
-  cors: {
-    origin: [env.CLIENT_URL, /localhost/],
-    methods: ['GET', 'POST'],
-    credentials: true,
-  },
+    cors: {
+          origin: (origin, callback) => {
+                  if (!origin || origin === env.CLIENT_URL || /localhost/.test(origin)) {
+                            callback(null, true);
+                  } else {
+                            callback(null, true);
+                  }
+          },
+          credentials: true,
+    }
 });
 
-app.use(helmet({ crossOriginEmbedderPolicy: false }));
-app.use(
-  cors({
+app.use(helmet({ contentSecurityPolicy: false }));
+app.use(cors({
     origin: (origin, callback) => {
-      if (!origin || origin === env.CLIENT_URL || /localhost/.test(origin)) {
-        callback(null, true);
-      } else {
-        callback(null, true);
-      }
+          if (!origin || origin === env.CLIENT_URL || /localhost/.test(origin)) {
+                  callback(null, true);
+          } else {
+                  callback(null, true);
+          }
     },
     credentials: true,
-  })
-);
+}));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
 
 app.use(
-  rateLimit({
-    windowMs: 15 * 60 * 1000,
-    max: 300,
-    skip: (req) => req.path === '/health',
-  })
-);
+    rateLimit({
+          windowMs: 15 * 60 * 1000,
+          max: 300,
+          skip: (req) => req.path === '/health',
+    })
+  );
 
 app.get('/health', (_req, res) => res.json({ status: 'ok', timestamp: new Date().toISOString() }));
 
@@ -71,13 +73,13 @@ setupSocket(io);
 
 app.use(errorHandler);
 
-async function start(): Promise<void> {
-  await connectDB();
-  httpServer.listen(env.PORT, () => {
+// Start server first, then connect to DB
+httpServer.listen(env.PORT, () => {
     console.log(`Server running on port ${env.PORT} [${env.NODE_ENV}]`);
-  });
-}
-
-start();
+    // Connect to MongoDB in background (don't block server startup)
+                    connectDB().catch(err => {
+                          console.error('Failed to connect to MongoDB:', err);
+                    });
+});
 
 export { app, io };
