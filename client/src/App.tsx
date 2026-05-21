@@ -16,6 +16,7 @@ import { ConversationDetailPage } from '@/pages/ConversationDetailPage';
 import { LeadsPage } from '@/pages/LeadsPage';
 import { AnalyticsPage } from '@/pages/AnalyticsPage';
 import { SettingsPage } from '@/pages/SettingsPage';
+import { BillingPage } from '@/pages/BillingPage';
 import { useAuthStore } from '@/stores/authStore';
 import { useThemeStore } from '@/stores/themeStore';
 
@@ -71,6 +72,7 @@ export default function App() {
             <Route path="leads" element={<LeadsPage />} />
             <Route path="analytics" element={<AnalyticsPage />} />
             <Route path="settings" element={<SettingsPage />} />
+            <Route path="billing" element={<BillingPage />} />
           </Route>
 
           <Route path="*" element={<Navigate to="/" replace />} />

@@ -2,7 +2,7 @@ import { NavLink, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   LayoutDashboard, MessageSquare, Users, BarChart3, Settings, Bot,
-  Zap, LogOut, X, Moon, Sun, ChevronRight,
+  Zap, LogOut, X, Moon, Sun, ChevronRight, CreditCard,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/stores/authStore';
@@ -17,6 +17,7 @@ const NAV_ITEMS = [
   { to: '/dashboard/leads', label: 'Leads', icon: Users },
   { to: '/dashboard/analytics', label: 'Analytics', icon: BarChart3 },
   { to: '/dashboard/settings', label: 'Settings', icon: Settings },
+  { to: '/dashboard/billing', label: 'Billing', icon: CreditCard },
 ];
 
 interface SidebarProps {

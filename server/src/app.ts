@@ -19,6 +19,7 @@ import conversationRoutes from './routes/conversation.routes';
 import leadRoutes from './routes/lead.routes';
 import analyticsRoutes from './routes/analytics.routes';
 import widgetRoutes from './routes/widget.routes';
+import billingRoutes from './routes/billing.routes';
 
 const app = express();
 const httpServer = createServer(app);
@@ -66,6 +67,7 @@ app.use('/api/conversations', conversationRoutes);
 app.use('/api/leads', leadRoutes);
 app.use('/api/analytics', analyticsRoutes);
 app.use('/', widgetRoutes);
+app.use('/api/billing', billingRoutes);
 
 setupSocket(io);
 

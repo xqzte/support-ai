@@ -3,23 +3,146 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Widget Test — Lagoon Kitchen</title>
+  <title>SupportAI Widget Test</title>
   <style>
-    body { font-family: sans-serif; max-width: 800px; margin: 60px auto; padding: 0 20px; }
-    h1 { color: #059669; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f8fafc; color: #0f172a; min-height: 100vh; }
+    header { background: white; border-bottom: 1px solid #e2e8f0; padding: 16px 24px; display: flex; align-items: center; gap: 10px; }
+    .logo { width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, #059669, #0891b2); display: flex; align-items: center; justify-content: center; color: white; font-size: 16px; }
+    header h1 { font-size: 18px; font-weight: 700; }
+    header span { font-size: 13px; color: #64748b; background: #f1f5f9; padding: 3px 10px; border-radius: 20px; }
+    .hero { max-width: 780px; margin: 50px auto; padding: 0 24px; text-align: center; }
+    .hero h2 { font-size: 28px; font-weight: 800; margin-bottom: 10px; }
+    .hero h2 span { color: #059669; }
+    .hero p { color: #64748b; font-size: 15px; line-height: 1.6; margin-bottom: 28px; }
+    .config-box { background: white; border-radius: 16px; border: 1px solid #e2e8f0; padding: 24px; margin-bottom: 20px; text-align: left; }
+    .config-box h3 { font-size: 13px; font-weight: 600; color: #475569; margin-bottom: 14px; text-transform: uppercase; letter-spacing: 0.05em; }
+    label { display: block; font-size: 13px; font-weight: 500; color: #374151; margin-bottom: 5px; }
+    input { width: 100%; padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 10px; font-size: 14px; background: #f8fafc; margin-bottom: 14px; outline: none; }
+    input:focus { border-color: #059669; background: white; }
+    button.primary { width: 100%; padding: 12px; background: #059669; color: white; border: none; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer; }
+    button.primary:hover { background: #047857; }
+    .embed-code { background: #0f172a; border-radius: 10px; padding: 14px 18px; font-family: monospace; font-size: 13px; color: #86efac; word-break: break-all; display: none; margin-bottom: 12px; }
+    .copy-btn { padding: 7px 14px; background: #e2e8f0; border: none; border-radius: 8px; font-size: 13px; cursor: pointer; font-weight: 500; }
+    .copy-btn:hover { background: #cbd5e1; }
+    .tips li { list-style: none; font-size: 14px; color: #475569; margin-bottom: 9px; }
+    .tips li::before { content: '✓ '; color: #059669; font-weight: 700; }
+    .badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 500; margin: 0 4px 16px; }
+    .green { background: #d1fae5; color: #065f46; }
+    .blue { background: #dbeafe; color: #1e40af; }
   </style>
 </head>
 <body>
-  <h1>Lagoon Kitchen</h1>
-  <p>Test page for the SupportAI widget. The chat bubble should appear in the bottom-right corner.</p>
-  <p>Replace <code>YOUR_BOT_ID</code> with the actual bot ID from your dashboard.</p>
 
-  <script>
-    // Replace with actual bot ID after running the seed
-    var BOT_ID = '6a0cb0530f424ed0d0d13c7d'; // Lagoon AI (demo bot)
-    var s = document.createElement('script');
-    s.src = 'http://localhost:5000/widget/' + BOT_ID + '.js';
+<header>
+  <div class="logo">⚡</div>
+  <h1>SupportAI</h1>
+  <span>Widget Test Page</span>
+</header>
+
+<div class="hero">
+  <div>
+    <span class="badge green">🤖 Live Widget Preview</span>
+    <span class="badge blue">🇳🇬 Multilingual AI</span>
+  </div>
+  <h2>Test Your <span>SupportAI</span> Widget</h2>
+  <p>Enter your Bot ID and server URL below. The chat bubble will appear in the bottom-right corner. Open the chat and try sending messages in English, Pidgin, Yoruba, or Hausa.</p>
+
+  <div class="config-box">
+    <h3>Configuration</h3>
+    <label>Server URL</label>
+    <input type="url" id="serverUrl" placeholder="https://your-render-backend.onrender.com" value="http://localhost:5000" />
+    <label>Bot ID</label>
+    <input type="text" id="botId" placeholder="e.g. 6674a1b2c3d4e5f6a7b8c9d0" />
+    <button class="primary" id="loadBtn" onclick="loadWidget()">🚀 Load Widget</button>
+  </div>
+
+  <div class="config-box" id="embedSection" style="display:none">
+    <h3>Your Embed Code</h3>
+    <div class="embed-code" id="embedCode"></div>
+    <button class="copy-btn" id="copyBtn" onclick="copyEmbed()">Copy Code</button>
+  </div>
+
+  <div class="config-box">
+    <h3>Test Messages</h3>
+    <ul class="tips">
+      <li><strong>English:</strong> "What's on your menu?"</li>
+      <li><strong>Pidgin:</strong> "How far, e get jollof rice? How much?"</li>
+      <li><strong>Yoruba:</strong> "Ẹ káàárọ̀! Kí ni ẹ fẹ́?"</li>
+      <li><strong>Hausa:</strong> "Sannu! Menene kuke da shi?"</li>
+      <li><strong>Lead test:</strong> "I want to order. My number is 0812-345-6789"</li>
+    </ul>
+  </div>
+
+  <div class="config-box">
+    <h3>Checklist</h3>
+    <ul class="tips">
+      <li>Chat bubble appears in bottom-right corner</li>
+      <li>Click bubble — chat window opens with greeting</li>
+      <li>Send a message — bot responds with streaming text</li>
+      <li>Pidgin message — bot replies in Pidgin</li>
+      <li>Share a phone number — lead captured in dashboard</li>
+      <li>Refresh page — session persists via sessionStorage</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+  function loadWidget() {
+    const serverUrl = document.getElementById('serverUrl').value.trim().replace(/\/$/, '');
+    const botId = document.getElementById('botId').value.trim();
+    if (!serverUrl || !botId) { alert('Please enter both Server URL and Bot ID'); return; }
+
+    const existing = document.getElementById('__sai_script');
+    if (existing) {
+      existing.remove();
+      const w = document.querySelector('.sai-widget');
+      if (w) w.remove();
+      const st = document.getElementById('__sai_styles');
+      if (st) st.remove();
+    }
+
+    const s = document.createElement('script');
+    s.id = '__sai_script';
+    s.src = `${serverUrl}/widget/${botId}.js`;
     document.body.appendChild(s);
-  </script>
+
+    const btn = document.getElementById('loadBtn');
+    s.onload = () => {
+      btn.textContent = '✓ Widget Loaded';
+      btn.style.background = '#047857';
+      showEmbed(`${serverUrl}/widget/${botId}.js`);
+    };
+    s.onerror = () => {
+      btn.textContent = '✗ Load Failed — Check Bot ID & Server URL';
+      btn.style.background = '#dc2626';
+    };
+  }
+
+  function showEmbed(src) {
+    const section = document.getElementById('embedSection');
+    const box = document.getElementById('embedCode');
+    box.textContent = `<script src="${src}"><\/script>`;
+    box.style.display = 'block';
+    section.style.display = 'block';
+    document.getElementById('copyBtn').style.display = 'inline-flex';
+  }
+
+  function copyEmbed() {
+    const serverUrl = document.getElementById('serverUrl').value.trim().replace(/\/$/, '');
+    const botId = document.getElementById('botId').value.trim();
+    navigator.clipboard.writeText(`<script src="${serverUrl}/widget/${botId}.js"><\/script>`).then(() => {
+      const btn = document.getElementById('copyBtn');
+      btn.textContent = '✓ Copied!';
+      setTimeout(() => btn.textContent = 'Copy Code', 2000);
+    });
+  }
+
+  // Auto-load via URL params: ?server=...&botId=...
+  const p = new URLSearchParams(window.location.search);
+  if (p.get('botId')) document.getElementById('botId').value = p.get('botId');
+  if (p.get('server')) document.getElementById('serverUrl').value = p.get('server');
+  if (p.get('botId') && p.get('server')) loadWidget();
+</script>
 </body>
 </html>

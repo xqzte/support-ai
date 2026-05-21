@@ -1,7 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import { z } from 'zod';
-import mongoose from 'mongoose';
 import { User } from '../models/User';
 import { Business } from '../models/Business';
 import { env } from '../config/env';
@@ -36,32 +35,30 @@ export async function register(req: Request, res: Response, next: NextFunction):
     const exists = await User.findOne({ email: data.email });
     if (exists) throw new AppError('Email already registered', 409);
 
-    const business = await Business.create({
-      name: data.businessName,
-      industry: data.industry,
-      email: data.email,
-      phone: data.phone,
-      ownerId: new mongoose.Types.ObjectId(),
-    });
-
+    // Create user first so we have a real _id for the business ownerId
     const user = new User({
       email: data.email,
       passwordHash: data.password,
       firstName: data.firstName,
       lastName: data.lastName,
-      businessId: business._id,
       role: 'owner',
     });
     await user.save();
 
-    business.ownerId = user._id as typeof business.ownerId;
-    await business.save();
+    const business = await Business.create({
+      ownerId: user._id,
+      name: data.businessName,
+      industry: data.industry,
+      email: data.email,
+      phone: data.phone,
+    });
 
     const { accessToken, refreshToken } = signTokens(
       user._id.toString(),
       business._id.toString()
     );
 
+    user.businessId = business._id as typeof user.businessId;
     user.refreshToken = refreshToken;
     await user.save();
 

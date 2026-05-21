@@ -2,6 +2,7 @@ import { Response, NextFunction } from 'express';
 import { z } from 'zod';
 import mongoose from 'mongoose';
 import { Bot } from '../models/Bot';
+import { Business } from '../models/Business';
 import { AppError } from '../middleware/errorHandler.middleware';
 import { AuthRequest } from '../middleware/auth.middleware';
 
@@ -15,9 +16,30 @@ const botSchema = z.object({
   fallbackMessage: z.string().min(1).max(500),
 });
 
+const PLAN_BOT_LIMITS: Record<string, number> = {
+  free: 1,
+  pro: 5,
+  enterprise: Infinity,
+};
+
 export async function createBot(req: AuthRequest, res: Response, next: NextFunction): Promise<void> {
   try {
     const data = botSchema.parse(req.body);
+
+    const business = await Business.findById(req.businessId);
+    if (!business) throw new AppError('Business not found', 404);
+
+    const botCount = await Bot.countDocuments({ businessId: req.businessId });
+    const limit = PLAN_BOT_LIMITS[business.plan] ?? 1;
+
+    if (botCount >= limit) {
+      const msg =
+        business.plan === 'free'
+          ? 'Free plan allows 1 bot. Upgrade to Pro for up to 5 bots.'
+          : `Your ${business.plan} plan allows a maximum of ${limit} bots.`;
+      throw new AppError(msg, 403);
+    }
+
     const bot = await Bot.create({
       ...data,
       businessId: new mongoose.Types.ObjectId(req.businessId!),

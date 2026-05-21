@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { Link } from 'react-router-dom';
 import { Copy, Check, ExternalLink } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
@@ -25,9 +26,9 @@ const schema = z.object({
 type FormData = z.infer<typeof schema>;
 
 const PLAN_FEATURES = {
-  free: ['1 bot', '500 chats/month', '4 languages', 'Lead capture', 'Basic analytics'],
-  pro: ['5 bots', '5,000 chats/month', '4 languages', 'Lead capture', 'Advanced analytics', 'Priority support', 'Custom domain'],
-  enterprise: ['Unlimited bots', 'Unlimited chats', '4 languages', 'Lead capture', 'Custom analytics', 'Dedicated support', 'SLA guarantee'],
+  free: ['1 bot', '500 chats/month', '4 languages', 'Lead capture', 'Basic analytics', 'SupportAI branding'],
+  pro: ['5 bots', '5,000 chats/month', '4 languages', 'Lead capture + CRM', 'Full analytics', 'Remove branding', 'Priority support'],
+  enterprise: ['Unlimited bots', 'Unlimited chats', 'White-label widget', 'Custom analytics', 'API access', 'Dedicated support', 'SLA guarantee'],
 };
 
 export function SettingsPage() {
@@ -150,9 +151,11 @@ export function SettingsPage() {
           ))}
         </div>
         {business?.plan === 'free' && (
-          <Button variant="outline" fullWidth>
-            Upgrade to Pro — ₦15,000/month
-          </Button>
+          <Link to="/dashboard/billing">
+            <Button variant="primary" fullWidth>
+              Upgrade to Pro — ₦5,000/month
+            </Button>
+          </Link>
         )}
       </Card>
     </div>

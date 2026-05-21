@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { BotMascot } from '@/components/landing/BotMascot';
 import {
   Zap, MessageSquare, Users, BarChart3, Globe, Shield, Rocket,
   Check, ChevronRight, Star, ArrowRight, Bot, Menu, X,
@@ -32,24 +33,24 @@ const PRICING = [
     name: 'Free',
     price: '₦0',
     period: '',
-    features: ['1 AI bot', '500 chats/month', '4 languages', 'Lead capture', 'Basic analytics'],
-    cta: 'Start Free',
+    features: ['1 AI bot', '500 chats/month', '4 languages', 'Lead capture', 'Basic analytics', 'SupportAI branding'],
+    cta: 'Get Started',
     popular: false,
   },
   {
     name: 'Pro',
-    price: '₦15,000',
+    price: '₦5,000',
     period: '/month',
-    features: ['5 AI bots', '5,000 chats/month', '4 languages', 'Lead capture + CRM', 'Advanced analytics', 'Priority support'],
-    cta: 'Start Pro',
+    features: ['5 AI bots', '5,000 chats/month', '4 languages', 'Lead capture + CRM', 'Full analytics', 'Remove branding', 'CSV export', 'Priority support'],
+    cta: 'Start Free Trial',
     popular: true,
   },
   {
     name: 'Enterprise',
-    price: '₦50,000',
+    price: '₦15,000',
     period: '/month',
-    features: ['Unlimited bots', 'Unlimited chats', 'White-label widget', 'Custom analytics', 'Dedicated support', 'SLA guarantee'],
-    cta: 'Contact Sales',
+    features: ['Unlimited bots', 'Unlimited chats', 'White-label widget', 'Custom analytics', 'API access', 'Dedicated support', 'SLA guarantee'],
+    cta: 'Contact Us',
     popular: false,
   },
 ];
@@ -205,7 +206,14 @@ export function LandingPage() {
             </div>
           </motion.div>
 
-          <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6, delay: 0.2 }} id="demo">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.6, delay: 0.2 }}
+            id="demo"
+            className="flex flex-col lg:flex-row items-center gap-6 justify-center"
+          >
+            <BotMascot />
             <AnimatedChat />
           </motion.div>
         </div>
