@@ -22,6 +22,7 @@ import widgetRoutes from './routes/widget.routes';
 import billingRoutes from './routes/billing.routes';
 
 const app = express();
+app.set('trust proxy', 1); // Trust Render's reverse proxy
 const httpServer = createServer(app);
 const io = new SocketServer(httpServer, {
     cors: {
