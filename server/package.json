@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "scripts": {
     "dev": "nodemon --exec ts-node src/app.ts",
-    "build": "cd ../widget && npm install && npm run build && cd ../server && tsc",
+    "build": "tsc && mkdir -p public && cp ../widget/dist/widget.js public/widget.js 2>/dev/null || true",
     "start": "node dist/app.js",
     "seed": "ts-node src/scripts/seed.ts"
   },
@@ -30,5 +30,4 @@
     "@types/express": "^4.17.21",
     "@types/jsonwebtoken": "^9.0.6",
     "@types/multer": "^1.4.11",
-    "@types/node": "^20.14.2",
-    "nodemon": "^3.1
+    "@types/node": "^20.14.2
