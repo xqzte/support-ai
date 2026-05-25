@@ -115,10 +115,28 @@ async function seed(): Promise<void> {
   await connectDB();
   console.log('Seeding database...');
 
-  await Promise.all([
-    User.deleteMany({ email: 'demo@lagoonkitchen.com' }),
-    Business.deleteMany({ name: 'Lagoon Kitchen' }),
-  ]);
+  // Clean up all existing demo data (idempotent)
+  const existingUser = await User.findOne({ email: 'demo@lagoonkitchen.com' });
+  const existingBusiness = await Business.findOne({ name: 'Lagoon Kitchen' });
+
+  const idsToClean = [
+    ...(existingUser ? [existingUser._id] : []),
+    ...(existingBusiness ? [existingBusiness._id] : []),
+  ];
+
+  if (idsToClean.length > 0) {
+    const existingBots = await Bot.find({ businessId: { $in: idsToClean } });
+    const botIds = existingBots.map((b) => b._id);
+    await Promise.all([
+      User.deleteMany({ email: 'demo@lagoonkitchen.com' }),
+      Business.deleteMany({ _id: { $in: idsToClean } }),
+      Bot.deleteMany({ businessId: { $in: idsToClean } }),
+      KnowledgeBase.deleteMany({ botId: { $in: botIds } }),
+      Conversation.deleteMany({ businessId: { $in: idsToClean } }),
+      Lead.deleteMany({ businessId: { $in: idsToClean } }),
+    ]);
+    console.log('Cleared existing demo data.');
+  }
 
   const passwordHash = await bcrypt.hash('Demo1234!', 12);
   const user = await User.create({

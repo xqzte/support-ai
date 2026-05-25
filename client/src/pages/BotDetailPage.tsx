@@ -106,8 +106,11 @@ export function BotDetailPage() {
     );
   };
 
+  const serverUrl = (import.meta.env.VITE_API_URL ?? 'http://localhost:5000/api').replace('/api', '');
+  const embedCode = `<script src="${serverUrl}/widget.js" data-bot-id="${botId}"></script>`;
+
   const copyEmbed = () => {
-    navigator.clipboard.writeText(`<script src="${import.meta.env.VITE_SOCKET_URL ?? 'http://localhost:5000'}/widget/${botId}.js"></script>`);
+    navigator.clipboard.writeText(embedCode);
     setCopied(true);
     toast.success('Embed code copied!');
     setTimeout(() => setCopied(false), 2000);
@@ -204,9 +207,9 @@ export function BotDetailPage() {
 
       <Card>
         <h2 className="font-semibold text-slate-900 dark:text-slate-100 mb-3">Embed Code</h2>
-        <p className="text-sm text-slate-500 mb-3">Add this script tag to your website's HTML</p>
+        <p className="text-sm text-slate-500 mb-3">Add this script tag to your website's HTML, just before <code className="bg-slate-100 dark:bg-slate-700 px-1 rounded">&lt;/body&gt;</code></p>
         <div className="p-3 bg-slate-50 dark:bg-slate-700/50 rounded-xl font-mono text-xs text-slate-600 dark:text-slate-400 break-all">
-          {`<script src="${import.meta.env.VITE_SOCKET_URL ?? 'http://localhost:5000'}/widget/${botId}.js"></script>`}
+          {embedCode}
         </div>
         <Button variant="outline" size="sm" onClick={copyEmbed} className="mt-3">
           {copied ? <Check className="w-4 h-4 text-primary-600" /> : <Copy className="w-4 h-4" />}

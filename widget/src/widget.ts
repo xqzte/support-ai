@@ -350,6 +350,23 @@ class SupportAIWidget {
 }
 
 function init(): void {
+  // Primary: data-bot-id attribute on the script tag
+  const scriptByAttr = document.querySelector<HTMLScriptElement>('script[data-bot-id]');
+  if (scriptByAttr) {
+    const botId = scriptByAttr.getAttribute('data-bot-id');
+    if (!botId) return;
+    const src = scriptByAttr.src;
+    const serverUrl = src.replace(/\/widget(\.js|\/[^/]+\.js).*/, '');
+    const widget = new SupportAIWidget(botId, serverUrl);
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => widget.init());
+    } else {
+      widget.init();
+    }
+    return;
+  }
+
+  // Fallback: extract botId from URL path /widget/BOT_ID.js
   const scripts = document.querySelectorAll<HTMLScriptElement>('script[src*="/widget/"]');
   const src = scripts[scripts.length - 1]?.src;
   if (!src) return;

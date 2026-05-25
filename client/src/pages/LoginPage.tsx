@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { motion } from 'framer-motion';
 import { Eye, EyeOff, Zap } from 'lucide-react';
+import { GoogleLogin } from '@react-oauth/google';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { api } from '@/lib/api';
@@ -38,6 +39,17 @@ export function LoginPage() {
     } catch (err: unknown) {
       const error = err as { response?: { data?: { message?: string } } };
       toast.error(error.response?.data?.message ?? 'Login failed');
+    }
+  };
+
+  const onGoogleSuccess = async (credentialResponse: { credential?: string }) => {
+    try {
+      const { data } = await api.post('/auth/google', { credential: credentialResponse.credential });
+      setAuth(data.data.user, data.data.accessToken, data.data.refreshToken);
+      toast.success(`Welcome, ${data.data.user.firstName}!`);
+      navigate(from);
+    } catch {
+      toast.error('Google sign-in failed');
     }
   };
 
@@ -106,6 +118,21 @@ export function LoginPage() {
               Welcome back
             </h2>
             <p className="text-slate-500 mb-8">Sign in to your dashboard</p>
+
+            <div className="mb-6">
+              <GoogleLogin
+                onSuccess={onGoogleSuccess}
+                onError={() => toast.error('Google sign-in failed')}
+                width="100%"
+                text="signin_with"
+                shape="rectangular"
+              />
+              <div className="flex items-center gap-3 my-4">
+                <div className="flex-1 h-px bg-slate-200 dark:bg-slate-600" />
+                <span className="text-xs text-slate-400">or</span>
+                <div className="flex-1 h-px bg-slate-200 dark:bg-slate-600" />
+              </div>
+            </div>
 
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
               <Input

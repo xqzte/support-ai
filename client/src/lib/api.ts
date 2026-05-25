@@ -23,6 +23,11 @@ api.interceptors.response.use(
   async (error: AxiosError) => {
     const original = error.config as typeof error.config & { _retry?: boolean };
 
+    // Let auth routes fail naturally so login/register error handlers run
+    if (original.url?.includes('/auth/')) {
+      return Promise.reject(error);
+    }
+
     if (error.response?.status === 401 && !original._retry) {
       original._retry = true;
 
@@ -39,7 +44,8 @@ api.interceptors.response.use(
       const refreshToken = localStorage.getItem('refreshToken');
 
       if (!refreshToken) {
-        localStorage.clear();
+        isRefreshing = false;
+        clearAuthStorage();
         window.location.href = '/login';
         return Promise.reject(error);
       }
@@ -57,7 +63,8 @@ api.interceptors.response.use(
         original.headers!.Authorization = `Bearer ${accessToken}`;
         return api(original);
       } catch {
-        localStorage.clear();
+        isRefreshing = false;
+        clearAuthStorage();
         window.location.href = '/login';
         return Promise.reject(error);
       }
@@ -66,5 +73,11 @@ api.interceptors.response.use(
     return Promise.reject(error);
   }
 );
+
+function clearAuthStorage() {
+  localStorage.removeItem('accessToken');
+  localStorage.removeItem('refreshToken');
+  localStorage.removeItem('supportai-auth');
+}
 
 export type ApiError = AxiosError<{ message: string; errors?: Array<{ field: string; message: string }> }>;

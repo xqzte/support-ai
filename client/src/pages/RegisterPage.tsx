@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { motion } from 'framer-motion';
 import { Eye, EyeOff, Zap } from 'lucide-react';
+import { GoogleLogin } from '@react-oauth/google';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
@@ -60,6 +61,17 @@ export function RegisterPage() {
     }
   };
 
+  const onGoogleSuccess = async (credentialResponse: { credential?: string }) => {
+    try {
+      const { data } = await api.post('/auth/google', { credential: credentialResponse.credential });
+      setAuth(data.data.user, data.data.accessToken, data.data.refreshToken);
+      toast.success('Account created! Welcome to SupportAI 🎉');
+      navigate('/dashboard');
+    } catch {
+      toast.error('Google sign-in failed');
+    }
+  };
+
   return (
     <div className="min-h-screen flex bg-slate-50 dark:bg-slate-900">
       <div className="hidden lg:flex lg:w-5/12 gradient-bg items-center justify-center p-12 relative overflow-hidden">
@@ -107,6 +119,21 @@ export function RegisterPage() {
               Create your account
             </h2>
             <p className="text-slate-500 mb-8">Free plan, no credit card required</p>
+
+            <div className="mb-6">
+              <GoogleLogin
+                onSuccess={onGoogleSuccess}
+                onError={() => toast.error('Google sign-in failed')}
+                width="100%"
+                text="signup_with"
+                shape="rectangular"
+              />
+              <div className="flex items-center gap-3 my-4">
+                <div className="flex-1 h-px bg-slate-200 dark:bg-slate-600" />
+                <span className="text-xs text-slate-400">or sign up with email</span>
+                <div className="flex-1 h-px bg-slate-200 dark:bg-slate-600" />
+              </div>
+            </div>
 
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
               <div className="grid grid-cols-2 gap-4">

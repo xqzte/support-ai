@@ -9,9 +9,12 @@
     "lint": "eslint src --ext ts,tsx"
   },
   "dependencies": {
+    "@hookform/resolvers": "^3.6.0",
+    "@react-oauth/google": "^0.13.5",
     "@supportai/shared": "*",
     "@tanstack/react-query": "^5.45.0",
     "axios": "^1.7.2",
+    "clsx": "^2.1.1",
     "framer-motion": "^11.2.11",
     "lucide-react": "^0.511.0",
     "react": "^18.3.1",
@@ -21,11 +24,9 @@
     "react-router-dom": "^6.24.0",
     "recharts": "^2.12.7",
     "socket.io-client": "^4.7.5",
-    "zustand": "^4.5.4",
+    "tailwind-merge": "^2.3.0",
     "zod": "^3.23.8",
-    "@hookform/resolvers": "^3.6.0",
-    "clsx": "^2.1.1",
-    "tailwind-merge": "^2.3.0"
+    "zustand": "^4.5.4"
   },
   "devDependencies": {
     "@types/react": "^18.3.3",
