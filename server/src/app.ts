@@ -38,7 +38,10 @@ const io = new SocketServer(httpServer, {
     }
 });
 
-app.use(helmet({ contentSecurityPolicy: false }));
+app.use(helmet({
+    contentSecurityPolicy: false,
+    crossOriginResourcePolicy: { policy: 'cross-origin' },
+}));
 app.use(cors({
     origin: (origin, callback) => {
           if (!origin || origin === env.CLIENT_URL || /localhost/.test(origin)) {
@@ -94,8 +97,4 @@ httpServer.listen(env.PORT, () => {
     console.log(`Server running on port ${env.PORT} [${env.NODE_ENV}]`);
     // Connect to MongoDB in background (don't block server startup)
                     connectDB().catch(err => {
-                          console.error('Failed to connect to MongoDB:', err);
-                    });
-});
-
-export { app, io };
+                          console.error('Failed to connect to Mong
