@@ -96,5 +96,9 @@ app.use(errorHandler);
 httpServer.listen(env.PORT, () => {
     console.log(`Server running on port ${env.PORT} [${env.NODE_ENV}]`);
     // Connect to MongoDB in background (don't block server startup)
-                    connectDB().catch(err => {
-                          console.error('Failed to connect to Mong
+    connectDB().catch(err => {
+        console.error('Failed to connect to MongoDB:', err);
+    });
+});
+
+export { app, httpServer, io };
