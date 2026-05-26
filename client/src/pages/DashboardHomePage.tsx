@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { MessageSquare, Users, Bot, TrendingUp, Plus, ArrowRight, Zap } from 'lucide-react';
+import { MessageSquare, Users, TrendingUp, Plus, ArrowRight, Zap, Bot } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { StatCard } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
@@ -9,6 +9,46 @@ import { Badge } from '@/components/ui/Badge';
 import { api } from '@/lib/api';
 import { useAuthStore } from '@/stores/authStore';
 import { formatRelativeTime, getLanguageLabel } from '@/lib/utils';
+
+interface BotRow { _id: string; name: string; primaryColor: string; isActive: boolean; languages: string[] }
+
+function BotHealthRow({ bot }: { bot: BotRow }) {
+  const { data: health } = useQuery({
+    queryKey: ['bot-health', bot._id],
+    queryFn: () => api.get(`/bot/${bot._id}/health`).then((r) => r.data.data),
+    staleTime: 60000,
+  });
+
+  const dotColor = !health
+    ? 'bg-slate-300'
+    : health.status === 'online'
+    ? 'bg-emerald-500'
+    : health.status === 'degraded'
+    ? 'bg-amber-500'
+    : 'bg-red-500';
+
+  return (
+    <Link
+      to={`/dashboard/bots/${bot._id}`}
+      className="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors"
+    >
+      <div
+        className="w-9 h-9 rounded-xl flex items-center justify-center text-white text-sm font-bold shrink-0 relative"
+        style={{ backgroundColor: bot.primaryColor }}
+      >
+        {bot.name[0]}
+        <span className={`absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-white dark:border-slate-800 ${dotColor}`} />
+      </div>
+      <div className="flex-1 min-w-0">
+        <p className="font-medium text-slate-900 dark:text-slate-100 truncate">{bot.name}</p>
+        <p className="text-xs text-slate-500">{bot.languages.map(getLanguageLabel).join(', ')}</p>
+      </div>
+      <Badge variant={bot.isActive ? 'success' : 'default'}>
+        {bot.isActive ? 'Active' : 'Inactive'}
+      </Badge>
+    </Link>
+  );
+}
 
 export function DashboardHomePage() {
   const { user } = useAuthStore();
@@ -92,25 +132,7 @@ export function DashboardHomePage() {
           ) : (
             <div className="space-y-3">
               {botsData?.slice(0, 4).map((bot: { _id: string; name: string; primaryColor: string; isActive: boolean; languages: string[] }) => (
-                <Link
-                  key={bot._id}
-                  to={`/dashboard/bots/${bot._id}`}
-                  className="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors"
-                >
-                  <div
-                    className="w-9 h-9 rounded-xl flex items-center justify-center text-white text-sm font-bold shrink-0"
-                    style={{ backgroundColor: bot.primaryColor }}
-                  >
-                    {bot.name[0]}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="font-medium text-slate-900 dark:text-slate-100 truncate">{bot.name}</p>
-                    <p className="text-xs text-slate-500">{bot.languages.map(getLanguageLabel).join(', ')}</p>
-                  </div>
-                  <Badge variant={bot.isActive ? 'success' : 'default'}>
-                    {bot.isActive ? 'Active' : 'Inactive'}
-                  </Badge>
-                </Link>
+                <BotHealthRow key={bot._id} bot={bot} />
               ))}
             </div>
           )}

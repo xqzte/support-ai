@@ -17,6 +17,13 @@ import { LeadsPage } from '@/pages/LeadsPage';
 import { AnalyticsPage } from '@/pages/AnalyticsPage';
 import { SettingsPage } from '@/pages/SettingsPage';
 import { BillingPage } from '@/pages/BillingPage';
+import { PrivacyPage } from '@/pages/PrivacyPage';
+import { TermsPage } from '@/pages/TermsPage';
+import { RefundPage } from '@/pages/RefundPage';
+import { CookiePage } from '@/pages/CookiePage';
+import { AboutPage } from '@/pages/AboutPage';
+import { ContactPage } from '@/pages/ContactPage';
+import { DocsPage } from '@/pages/DocsPage';
 import { useAuthStore } from '@/stores/authStore';
 import { useThemeStore } from '@/stores/themeStore';
 
@@ -74,6 +81,15 @@ export default function App() {
             <Route path="settings" element={<SettingsPage />} />
             <Route path="billing" element={<BillingPage />} />
           </Route>
+
+          {/* Public info pages */}
+          <Route path="/privacy" element={<PrivacyPage />} />
+          <Route path="/terms" element={<TermsPage />} />
+          <Route path="/refund" element={<RefundPage />} />
+          <Route path="/cookies" element={<CookiePage />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/contact" element={<ContactPage />} />
+          <Route path="/docs" element={<DocsPage />} />
 
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

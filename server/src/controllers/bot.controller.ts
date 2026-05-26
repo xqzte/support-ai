@@ -3,6 +3,7 @@ import { z } from 'zod';
 import mongoose from 'mongoose';
 import { Bot } from '../models/Bot';
 import { Business } from '../models/Business';
+import { KnowledgeBase } from '../models/KnowledgeBase';
 import { AppError } from '../middleware/errorHandler.middleware';
 import { AuthRequest } from '../middleware/auth.middleware';
 
@@ -14,6 +15,14 @@ const botSchema = z.object({
   tone: z.enum(['formal', 'friendly', 'casual']).default('friendly'),
   greeting: z.string().min(1).max(500),
   fallbackMessage: z.string().min(1).max(500),
+  isActive: z.boolean().optional(),
+  widgetConfig: z.object({
+    position: z.enum(['bottom-right', 'bottom-left']).optional(),
+    size: z.enum(['compact', 'full']).optional(),
+    autoOpenDelay: z.number().min(0).max(30).optional(),
+    excludePages: z.array(z.string()).optional(),
+    customCSS: z.string().max(5000).optional(),
+  }).optional(),
 });
 
 const PLAN_BOT_LIMITS: Record<string, number> = {
@@ -89,6 +98,36 @@ export async function deleteBot(req: AuthRequest, res: Response, next: NextFunct
     const bot = await Bot.findOneAndDelete({ _id: req.params.botId, businessId: req.businessId });
     if (!bot) throw new AppError('Bot not found', 404);
     res.json({ success: true, message: 'Bot deleted' });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function getBotHealth(req: AuthRequest, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const bot = await Bot.findOne({ _id: req.params.botId, businessId: req.businessId });
+    if (!bot) throw new AppError('Bot not found', 404);
+
+    const kb = await KnowledgeBase.findOne({ botId: bot._id });
+    const chunksCount = kb?.chunks?.length ?? 0;
+
+    let status: 'online' | 'degraded' | 'offline' = 'offline';
+    const issues: string[] = [];
+
+    if (!bot.isActive) {
+      status = 'offline';
+      issues.push('Bot is deactivated');
+    } else if (chunksCount === 0) {
+      status = 'degraded';
+      issues.push('No knowledge base — bot will only give fallback responses');
+    } else {
+      status = 'online';
+    }
+
+    res.json({
+      success: true,
+      data: { status, issues, lastKBUpdate: kb?.lastUpdated ?? null, chunksCount, isActive: bot.isActive },
+    });
   } catch (err) {
     next(err);
   }

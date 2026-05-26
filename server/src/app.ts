@@ -1,4 +1,5 @@
 import './config/env';
+import path from 'path';
 import express from 'express';
 import { createServer } from 'http';
 import { Server as SocketServer } from 'socket.io';
@@ -60,6 +61,18 @@ app.use(
   );
 
 app.get('/health', (_req, res) => res.json({ status: 'ok', timestamp: new Date().toISOString() }));
+
+app.get('/api/debug/paths', (_req, res) => {
+  const candidates = [
+    path.resolve(__dirname, '../public/widget.js'),
+    path.resolve(process.cwd(), 'public/widget.js'),
+  ];
+  res.json({
+    __dirname,
+    cwd: process.cwd(),
+    paths: candidates.map(p => ({ path: p, exists: require('fs').existsSync(p) })),
+  });
+});
 
 app.use('/api/auth', authRoutes);
 app.use('/api/business', businessRoutes);

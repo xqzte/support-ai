@@ -12,6 +12,13 @@ export interface IBotDocument extends Document {
   isActive: boolean;
   createdAt: Date;
   updatedAt: Date;
+  widgetConfig: {
+    position: 'bottom-right' | 'bottom-left';
+    size: 'compact' | 'full';
+    autoOpenDelay: number;
+    excludePages: string[];
+    customCSS: string;
+  };
 }
 
 const BotSchema = new Schema<IBotDocument>(
@@ -36,6 +43,13 @@ const BotSchema = new Schema<IBotDocument>(
         "I'm sorry, I don't have information about that. Please contact us directly for more help.",
     },
     isActive: { type: Boolean, default: true },
+    widgetConfig: {
+      position: { type: String, enum: ['bottom-right', 'bottom-left'], default: 'bottom-right' },
+      size: { type: String, enum: ['compact', 'full'], default: 'compact' },
+      autoOpenDelay: { type: Number, default: 0 },
+      excludePages: { type: [String], default: [] },
+      customCSS: { type: String, default: '' },
+    },
   },
   { timestamps: true }
 );
